@@ -149,7 +149,7 @@ bullets(s, [
 ], 0.5, 1.15, 4.6, 3.6);
 stat(s, 5.4, 1.15, 2.0, 1.45, "100", "MHz", "đóng timing sau route, mọi corner");
 stat(s, 7.6, 1.15, 1.9, 1.45, "≤ 500", "", "NAND2 tương đương");
-stat(s, 5.4, 2.85, 2.0, 1.45, "512/512", "", "tổ hợp khớp mô hình tham chiếu", C.accent2);
+stat(s, 5.4, 2.85, 2.0, 1.45, "512", "/ 512", "tổ hợp khớp mô hình tham chiếu", C.accent2);
 stat(s, 7.6, 2.85, 1.9, 1.45, "0", "", "lỗi DRC / LVS", C.accent2);
 s.addNotes("Bốn con số trên là bốn mục tiêu của đề cương: tần số, diện tích, kiểm chứng và sign-off.");
 
@@ -287,22 +287,16 @@ table(s, [
 
 // 12. FA 28T & Euler
 s = slideIn("Full-custom");
-s.addText("Schematic FA 28T (Xschem) và Euler path", { placeholder: "title" });
-image(s, "fa_schematic.png", 0.4, 0.95, 9.2, 2.6, "Schematic Full Adder 28T trên Xschem");
-bullets(s, [
-  "Mirror adder: carry gate 10T → COb, sum gate 14T → Sb, 2 inverter",
-  `Netlist Xschem = fa_cell.spice; LVS schematic–layout khớp: ${m("fa.sch_lvs_match")}; mô phỏng ${m("fa.sch_func_pass")}/8`,
-  `Sizing ${m("fa.sizing_chosen")}; PDN là ảnh gương PUN, 1 chỗ ngắt diffusion mỗi hàng`,
-], 0.5, 3.7, 5.2, 1.7, 12);
-const orders = [["Sum gate", "A·COb·CI·B·A·B·CI"], ["Carry gate", "B·A·A·B·CI"]];
-orders.forEach(([h, d], i) => {
-  const y = 3.7 + i * 0.85;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.9, y, w: 3.7, h: 0.75, rectRadius: 0.08,
-    fill: { color: C.background2 }, line: { type: "none" }, objectName: `euler-${i}` });
-  s.addText([{ text: h, options: { bold: true, fontSize: 12, color: C.accent1, breakLine: true } },
-    { text: d, options: { fontSize: 13, fontFace: "Courier New", color: C.text1 } }],
-  { x: 6.05, y: y + 0.04, w: 3.4, h: 0.67, valign: "middle", isTextBox: true, margin: 0 });
-});
+s.addText("Schematic Full Adder 28T (Xschem)", { placeholder: "title" });
+image(s, "fa_schematic.png", 0.3, 0.85, 9.4, 3.35, "Schematic Full Adder 28T trên Xschem");
+s.addText([
+  { text: "Carry gate 10T → COb, sum gate 14T → Sb, 2 inverter. ", options: { bold: true } },
+  { text: `Netlist Xschem trùng fa_cell.spice; LVS schematic–layout khớp: ${m("fa.sch_lvs_match")}; mô phỏng ${m("fa.sch_func_pass")}/8; sizing ${m("fa.sizing_chosen")}.`, options: { breakLine: true } },
+  { text: "Euler path: ", options: { bold: true, color: C.accent1 } },
+  { text: "sum A·COb·CI·B·A·B·CI | carry B·A·A·B·CI", options: { fontFace: "Courier New" } },
+  { text: " — PDN là ảnh gương PUN, 1 chỗ ngắt diffusion mỗi hàng.", options: {} },
+], { x: 0.5, y: 4.25, w: 9.0, h: 0.85, fontSize: 12, color: C.text1, valign: "top", isTextBox: true, margin: 0,
+  paraSpaceAfter: 4 });
 
 // 13. FA layout
 s = slideIn("Full-custom");
@@ -332,7 +326,7 @@ table(s, [
   ["D ước lượng", `${m("le.D_est_tau")} τ = ${m("le.D_est_ps")} ps`],
   ["Sai số so với trước / sau", `${m("le.err_pre_pct")}% / ${m("le.err_post_pct")}%`],
 ], 5.9, 1.1, 3.6, [1.9, 1.7], 12);
-s.addText("Netlist schematic không có ad/as/pd/ps nên khoảng cách trước/sau layout bị phóng đại; PEX thêm cả điện dung dây",
+s.addText("Netlist trước layout (fa_cell.spice) không có ad/as/pd/ps nên khoảng cách trước/sau layout bị phóng đại; PEX thêm cả điện dung dây",
   { x: 5.9, y: 3.85, w: 3.6, h: 1.0, fontSize: 13, color: C.text1, isTextBox: true, margin: 0, valign: "top" });
 
 // 15. results vs goals

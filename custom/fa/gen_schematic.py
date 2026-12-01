@@ -26,7 +26,7 @@ PLACE = {
     "XNS5": (7, 0), "XNS6": (7, 1), "XNS7": (7, 2),
     "XPI1": (9, 0), "XNI1": (9, 0), "XPI2": (10, 0), "XNI2": (10, 0),
 }
-DX, DY, Y0 = 160, 100, 340      # column pitch, row pitch, |y| of row-0 device centres
+DX, DY, Y0 = 160, 100, 250      # column pitch, row pitch, |y| of row-0 device centres
 
 
 def parse():
@@ -100,12 +100,12 @@ def sch(devs):
     for i, (sym, net) in enumerate((("ipin.sym", "A"), ("ipin.sym", "B"), ("ipin.sym", "CI"),
                                     ("opin.sym", "S"), ("opin.sym", "CO"),
                                     ("iopin.sym", "VPWR"), ("iopin.sym", "VGND"))):
-        out.append(f"C {{{sym}}} -300 {-180 + i * 60} 0 0 {{name=p{i + 1} lab={net}}}\n")
+        out.append(f"C {{{sym}}} {40 + i * 150} {Y0 + 110} 0 0 {{name=p{i + 1} lab={net}}}\n")
     # group captions
     for x, text in ((0, "carry gate (10T): COb = ~MAJ(A,B,CI)"), (4 * DX, "sum gate (14T): Sb = ~(A^B^CI)"),
                     (9 * DX, "output inverters")):
         out.append(f"T {{{text}}} {x - 40} {-Y0 - 110} 0 0 0.4 0.4 {{}}\n")
-    out.append(f"T {{28T mirror full adder, sky130 (sizes from custom/fa/fa_cell.spice, sizing S2)}} -300 {Y0 + 90} 0 0 0.5 0.5 {{}}\n")
+    out.append(f"T {{28T mirror full adder, sky130 (sizes from custom/fa/fa_cell.spice, sizing S2)}} -40 {Y0 + 160} 0 0 0.5 0.5 {{}}\n")
     return "".join(out) + "".join(wires)
 
 
