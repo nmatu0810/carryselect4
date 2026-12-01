@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 
-.PHONY: verify-all package slides report paper figures pnr pnr5 tau le-test fa-layout fa-drc fa-lvs fa-pex all tools golden lint-comb sim-unit lint synth-check sim sim-all gl-sim gl-sim-all postpnr-sim postpnr-sim-all wave synth sta compare help
+.PHONY: verify-all package slides report paper figures pnr pnr5 tau le-test fa-layout fa-drc fa-lvs fa-sch fa-pex all tools golden lint-comb sim-unit lint synth-check sim sim-all gl-sim gl-sim-all postpnr-sim postpnr-sim-all wave synth sta compare help
 
 all: tools
 
@@ -171,6 +171,9 @@ fa-drc:
 
 fa-lvs:
 	@custom/fa/lvs.sh
+
+fa-sch:
+	@custom/fa/xschem.sh
 
 fa-pex:
 	@source scripts/env.sh && $(MAGIC_BATCH) custom/fa/pex.tcl > custom/fa/out/pex.log 2>&1 && \

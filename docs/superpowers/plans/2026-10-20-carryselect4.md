@@ -1048,3 +1048,16 @@ python3 scripts/metrics.py check 'glsim.case1.status=="PASS"' 'glsim.case5.error
 make postpnr-sim TEST=case1; echo EXIT=$?
 make verify-all; echo EXIT=$?          # PASS, drift none, paper 4 trang
 ```
+
+### Task 23: Schematic và symbol Full Adder trên Xschem (deliverable "schematic, symbol" mục VI)
+
+**Files:** `custom/fa/gen_schematic.py`, `custom/fa/xschem.sh`, `custom/fa/xschem/fa_cell.{sch,sym}`, `docs/figures/fa_schematic.png`; Makefile `fa-sch`.
+
+- Schematic sinh từ `custom/fa/fa_cell.spice` (bản sizing đã chọn) để không lệch với layout.
+- Gate: netlist Xschem trùng `fa_cell.spice` (thiết bị, chân, W/L); Netgen LVS layout với schematic khớp và **không có property error**; `fa_func` 8/8 trên netlist Xschem.
+- Phản chứng: đổi chân cổng → LVS mismatch; đổi W → property error → `make fa-sch` FAIL.
+
+**Reviewer gate:**
+```bash
+make fa-sch; echo EXIT=$?   # devices=28 netlist_matches_fa_cell_spice=true lvs_sch_vs_layout=true fa_func=8/8
+```

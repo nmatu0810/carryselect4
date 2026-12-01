@@ -195,7 +195,9 @@ single diffusion break in the pMOS and nMOS rows. Full-width n- and p-tap rows u
 rails keep every device within a few micrometres of a tap, well inside the 15\um\ latch-up limit. The
 cell measures \metric{fa.width_um}\,$\times$\,\metric{fa.height_um}\um\ (\metric{fa.area_um2}\umsq).
 That is about ten times the 20.02\umsq\ of the library's \texttt{fa\_1} cell. It is DRC-clean with the
-full SKY130 deck and matches the schematic in Netgen LVS. Table~\ref{tab:le} and Fig.~\ref{fig:le}
+full SKY130 deck. We drew the transistor schematic in Xschem with the SKY130 device symbols;
+its netlist passes the 8-vector functional test, and Netgen LVS of the layout against it matches
+(\metric{fa.sch_devices} devices, no property errors). Table~\ref{tab:le} and Fig.~\ref{fig:le}
 compare the estimate with SPICE. Against the schematic simulation the estimate is off by
 \metric{le.err_pre_pct}\% (too slow). Against the extracted netlist it is off by
 \metric{le.err_post_pct}\% (too fast). The schematic netlist has no source/drain junction

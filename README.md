@@ -38,7 +38,7 @@ terminal thì `run_pnr.sh` tự bọc lệnh bằng `script`.
 | RTL→GDSII | `make pnr` (10 ns), `make pnr5` (5 ns) |
 | Số liệu sau PnR | `python3 scripts/parse_ol_metrics.py` (10 ns, ghi `pnr.*`) và `--run 5ns` (ghi `pnr5.*`); cũng sinh `results/logs/t8.txt` |
 | τ và Logical Effort | `make le-test`, `make tau`, `python3 analysis/le/fa_path.py` |
-| FA full-custom | `make fa-layout`, `make fa-drc`, `make fa-lvs`, `make fa-pex` |
+| FA full-custom | `make fa-layout`, `make fa-drc`, `make fa-lvs`, `make fa-sch` (schematic Xschem + LVS), `make fa-pex` |
 | Hình | `make figures` |
 | Tài liệu | `make paper`, `make report`, `make slides` |
 | Kiểm tra tổng + đóng gói | `make verify-all`, `make package` |

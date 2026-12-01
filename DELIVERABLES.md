@@ -13,6 +13,7 @@ sản phẩm mà plan rút ra từ file đó.
 | So sánh CSLA-4 / RCA-4 | `results/cmp.csv`, `results/logs/t7.txt` | `make compare` |
 | GDSII và kết quả sign-off | `pnr/final/carryselect4_top.gds`, `pnr/final/ol_metrics.json`, `pnr/final/{def,nl,spef,sdf,lef,lib}/` | `make pnr` |
 | Ảnh layout chip | `docs/figures/layout_top.png`, `docs/figures/layout_top_zoom.png` | `scripts/gds2png.py` |
+| FA full-custom: schematic + symbol (Xschem) | `custom/fa/xschem/fa_cell.sch`, `custom/fa/xschem/fa_cell.sym`, `docs/figures/fa_schematic.png` | `make fa-sch` |
 | FA full-custom: netlist, layout, Euler path | `custom/fa/fa_cell.spice`, `custom/fa/fa_cell.mag`, `custom/fa/euler.md` | `make fa-layout` |
 | FA: DRC, LVS, PEX | `results/logs/t13_lvs.txt`, `results/logs/t13_pex.txt` | `make fa-drc fa-lvs fa-pex` |
 | Logical Effort và so sánh SPICE | `analysis/le/`, `results/le_compare.csv` | `make tau`, `make fa-pex` |

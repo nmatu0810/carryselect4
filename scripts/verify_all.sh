@@ -52,6 +52,7 @@ run synth       make -s synth
 run sta         make -s sta
 run compare     make -s compare
 run le-test     make -s le-test
+run fa-sch      make -s fa-sch
 run tex-test    python3 -m pytest -q scripts/test_metrics_to_tex.py
 run paper       make -s paper
 run report      make -s report
@@ -72,6 +73,7 @@ chk le.tau_ps '>' 5; chk le.tau_ps '<' 40
 for k in G B H F fhat D_est_ps p_carry; do chk "le.$k" '>' 0; done
 chk fa.drc_errors '==' 0; chk fa.ntrans '==' 28; chk fa.taps '>=' 2
 chk fa.lvs_match '==' true
+chk fa.sch_devices '==' 28; chk fa.sch_netlist_match '==' true; chk fa.sch_lvs_match '==' true; chk fa.sch_func_pass '==' 8
 chk spice.D_post_ps '>=' "$(python3 scripts/metrics.py get spice.D_pre_ps)"
 
 echo "== documents =="

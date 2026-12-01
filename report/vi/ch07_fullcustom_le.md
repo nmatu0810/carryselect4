@@ -6,6 +6,14 @@ Nhóm thiết kế Full Adder ở mức transistor theo cấu trúc mirror adder
 
 Netlist dùng `sky130_fd_pr__nfet_01v8` và `sky130_fd_pr__pfet_01v8` với chiều dài kênh nhỏ nhất của PDK, subckt `fa_cell A B CI S CO VPWR VGND`. Mô phỏng chức năng (`custom/fa/sim/fa_func.sp`) quét đủ 8 tổ hợp vào và so với bảng chân trị ngay trong ngspice, kết quả 8/8 đúng.
 
+## Schematic trên Xschem
+
+Nhóm vẽ schematic mức transistor của Full Adder trên Xschem, dùng symbol `nfet_01v8`/`pfet_01v8` của thư viện sky130 (Hình dưới). Mạng kéo lên nằm ở trên, mạng kéo xuống ở dưới, mỗi nhánh nối tiếp là một cột, theo đúng ba khối carry gate, sum gate và hai inverter. Kích thước từng transistor ghi ngay dưới symbol và là kích thước của phương án S2 đã chọn ở mục sau. File nằm ở `custom/fa/xschem/` gồm `fa_cell.sch` và symbol `fa_cell.sym` (chân A, B, CI bên trái, S, CO bên phải, VPWR trên, VGND dưới) để dùng lại cell trong schematic cấp cao hơn.
+
+![Hình: Schematic Full Adder 28T trên Xschem (sky130)](../../docs/figures/fa_schematic.png)
+
+Lệnh `make fa-sch` dựng lại schematic từ netlist đã chọn rồi kiểm tra ba điều. Thứ nhất, netlist do Xschem xuất ra có {{fa.sch_devices}} transistor, trùng từng thiết bị, chân và W/L với `fa_cell.spice` ({{fa.sch_netlist_match}}). Thứ hai, mô phỏng chức năng trên netlist này đúng {{fa.sch_func_pass}}/8 tổ hợp. Thứ ba, Netgen LVS giữa layout và schematic cho kết quả khớp ({{fa.sch_lvs_match}}), không có lỗi thuộc tính. Nhóm kiểm tra phản chứng: đổi chân cổng của một transistor trong netlist schematic thì LVS báo "Netlists do not match", còn đổi W của một transistor thì LVS báo lỗi thuộc tính và `make fa-sch` cũng FAIL.
+
 ## Đặc trưng hóa τ
 
 Inverter đơn vị có Wn = {{le.wn_unit_um}} µm. Nhóm quét Wp trong ba giá trị và chọn Wp = {{le.wp_unit_um}} µm vì cho trễ lên và xuống cân bằng nhất ở FO4. Mạch đo là chuỗi inverter: tầng trước tạo sườn thật, tầng đo mang đúng 4 inverter giống nó. Kết quả ở corner tt, 1.8 V, 27 °C:

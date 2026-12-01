@@ -17,7 +17,7 @@ TCL
 netgen -batch lvs "$OUT/fa_cell_lvs.spice fa_cell" "custom/fa/fa_cell.spice fa_cell" \
   "$PDK_ROOT/sky130A/libs.tech/netgen/sky130A_setup.tcl" "$OUT/lvs.rpt" > "$OUT/lvs_netgen.log" 2>&1 || true
 tail -n 30 "$OUT/lvs.rpt" > results/logs/t13_lvs.txt
-if grep -q "Circuits match uniquely" "$OUT/lvs.rpt"; then
+if grep -q "Circuits match uniquely" "$OUT/lvs.rpt" && ! grep -qi "property errors" "$OUT/lvs.rpt"; then
   echo "LVS: Circuits match uniquely."
   python3 scripts/metrics.py set fa.lvs_match true
 else

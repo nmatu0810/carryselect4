@@ -1,0 +1,13 @@
+devices=28 netlist_matches_fa_cell_spice=true lvs_sch_vs_layout=true fa_func=8/8
+CO                                         |CO                                         
+S                                          |S                                          
+VPWR                                       |VPWR                                       
+VGND                                       |VGND                                       
+A                                          |A                                          
+B                                          |B                                          
+---------------------------------------------------------------------------------------
+Cell pin lists are equivalent.
+Device classes fa_cell and fa_cell are equivalent.
+
+Final result: Circuits match uniquely.
+.
