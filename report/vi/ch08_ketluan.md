@@ -6,6 +6,7 @@ Bảng: Mục tiêu trong đề cương và kết quả đạt được
 | Mục tiêu | Đạt được | Đánh giá |
 |---|---|---|
 | Kiểm chứng 512/512 khớp mô hình tham chiếu | {{sim.exhaustive.checked}} tổ hợp, {{sim.exhaustive.errors}} lỗi; case 1–5 và case_illegal PASS | Đạt |
+| Mô phỏng lại sau tổng hợp và sau PnR | gate-level {{glsim.case5.status}}, sau PnR + SDF {{postpnr.case5.status}} (6 case, corner `nom_tt`; case 1 ở `max_ss` {{postpnr.max_ss.case1.status}}) | Đạt |
 | Độ trễ 2 chu kỳ, 1 kết quả / 2 chu kỳ | {{sim.latency_cycles}} chu kỳ; {{sim.cycles_per_result}} chu kỳ / kết quả | Đạt |
 | Diện tích ≤ 500 NAND2 tương đương | {{synth.top.nand2_eq}} NAND2 tđ | Đạt |
 | Setup và hold ≥ 0 sau route ở 10 ns | worst setup {{pnr.wns_setup_worst_corner_ns}} ns, worst hold {{pnr.wns_hold_worst_corner_ns}} ns, 9 corner | Đạt |
@@ -13,7 +14,8 @@ Bảng: Mục tiêu trong đề cương và kết quả đạt được
 | DRC = 0, LVS khớp, có GDSII | DRC {{pnr.drc_magic}} / {{pnr.drc_klayout}}, LVS {{pnr.lvs_errors}} lỗi, có GDS | Đạt |
 | Floorplan util 55%, tỷ lệ 1.0 | đặt đúng khi floorplan; util cuối {{pnr.core_util_pct}}% do buffer sửa timing | Đạt (có giải thích) |
 | So sánh Area–Delay với RCA-4 | CSLA nhanh hơn, ADP kém hơn khi giữ phân cấp | Đạt |
-| FA 28T full-custom, DRC = 0, LVS khớp, có tap | {{fa.ntrans}} transistor, DRC {{fa.drc_errors}}, LVS {{fa.lvs_match}}, {{fa.taps}} dải tap | Đạt |
+| Schematic và symbol FA (Xschem), LVS với layout | {{fa.sch_devices}} transistor, LVS khớp: {{fa.sch_lvs_match}}, mô phỏng {{fa.sch_func_pass}}/8 | Đạt |
+| FA 28T full-custom, DRC = 0, LVS khớp, có tap | {{fa.ntrans}} transistor, DRC {{fa.drc_errors}}, LVS khớp: {{fa.lvs_match}}, {{fa.taps}} dải tap | Đạt |
 | PEX, SPICE, đối chiếu LE | LE {{le.D_est_ps}} ps; SPICE {{spice.D_pre_ps}} / {{spice.D_post_ps}} ps | Đạt |
 
 ## Hạn chế
@@ -24,7 +26,9 @@ Kết quả so sánh bản flatten phụ thuộc phiên bản công cụ (D6). T
 
 Full Adder full-custom có diện tích lớn hơn nhiều so với cell `fa_1` của thư viện: 20.02 µm² cho `fa_1`, trong khi cell vẽ tay lớn gấp khoảng mười lần. Nhóm chưa tối ưu diện tích, và 9 track met1 chạy ngang làm tăng điện dung dây cùng độ trễ sau layout. Cell này cũng chưa được ghép vào luồng OpenLane (D-8).
 
-Mô phỏng SPICE trước layout không có điện dung khuếch tán, vì netlist schematic thiếu `ad`, `as`, `pd`, `ps`. Do đó khoảng cách giữa kết quả trước và sau layout, và sai số của Logical Effort so với từng kết quả, có phần bị phóng đại. Nhóm chưa chạy lại bản trước layout với các tham số này để tách phần do điện dung khuếch tán khỏi phần do dây.
+Mô phỏng SPICE trước layout không có điện dung khuếch tán, vì netlist trước layout (`fa_cell.spice`) thiếu `ad`, `as`, `pd`, `ps`. Do đó khoảng cách giữa kết quả trước và sau layout, và sai số của Logical Effort so với từng kết quả, có phần bị phóng đại. Nhóm chưa chạy lại bản trước layout với các tham số này để tách phần do điện dung khuếch tán khỏi phần do dây.
+
+Mô phỏng sau PnR chạy bằng Icarus, công cụ này bỏ qua kiểm tra setup/hold của model cell và không nạp được độ trễ dây (`INTERCONNECT`, lớn nhất {{postpnr.sdf_interconnect_max_ns}} ns) trong SDF (D7). Vì vậy mô phỏng này chỉ xác nhận chức năng với độ trễ cell thật; setup/hold vẫn dựa vào OpenSTA.
 
 {{pnr5.limit_vi}}
 

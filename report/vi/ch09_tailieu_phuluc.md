@@ -21,7 +21,7 @@ Bảng: Các thư mục chính của repository
 | `verif/` | mô hình tham chiếu Python, file vector, testbench |
 | `syn/` | script Yosys, SDC, script OpenSTA |
 | `pnr/` | cấu hình LibreLane và kết quả cuối (`pnr/final/`: GDS, DEF, netlist, SPEF, metrics) |
-| `custom/fa/` | netlist, layout Magic, Euler path, DRC/LVS/PEX, mạch mô phỏng FA |
+| `custom/fa/` | schematic/symbol Xschem, netlist, layout Magic, Euler path, DRC/LVS/PEX, mạch mô phỏng FA |
 | `analysis/le/` | công cụ Logical Effort, đặc trưng hóa τ, so sánh LE–SPICE |
 | `scripts/` | script môi trường, ghi số liệu, trích số liệu, vẽ hình |
 | `results/` | `metrics.json`, `cmp.csv`, `le_compare.csv`, log tóm tắt từng task |
@@ -37,11 +37,13 @@ Bảng: Lệnh make chính
 | `make lint`, `make lint-comb` | kiểm tra RTL bằng Verilator |
 | `make sim-unit` | kiểm tra vét cạn khối `csla4` |
 | `make sim TEST=<case>`, `make sim-all` | chạy kịch bản kiểm chứng |
+| `make gl-sim-all`, `make postpnr-sim-all` | chạy lại testbench trên netlist sau tổng hợp và sau PnR (Icarus, SDF) |
 | `make synth`, `make sta` | tổng hợp Yosys và STA OpenSTA |
 | `make compare` | so sánh CSLA-4 và RCA-4 |
 | `make pnr`, `make pnr5` | LibreLane ở 10 ns và 5 ns |
 | `make le-test`, `make tau` | test công cụ LE và đặc trưng hóa τ |
 | `make fa-layout`, `make fa-drc`, `make fa-lvs`, `make fa-pex` | layout, DRC, LVS, PEX của FA |
+| `make fa-sch` | schematic/symbol Xschem của FA, LVS schematic với layout |
 | `make figures` | sinh toàn bộ hình |
 | `make paper`, `make report` | dựng bài báo và báo cáo |
 
@@ -51,5 +53,6 @@ Bảng: Lệnh make chính
 - `scripts/parse_synth.py`, `scripts/run_cmp.sh`, `scripts/run_pnr.sh`, `scripts/parse_ol_metrics.py`, `scripts/gds2png.py`
 - `analysis/le/le_calc.py`, `analysis/le/run_tau.py`, `analysis/le/fa_path.py`, `analysis/le/compare.py`
 - `custom/fa/gen_layout.py`, `custom/fa/drc.tcl`, `custom/fa/lvs.sh`, `custom/fa/pex.tcl`, `scripts/fa_stats.py`
+- `custom/fa/gen_schematic.py`, `custom/fa/xschem.sh`, `scripts/run_glsim.sh`, `scripts/run_postpnr_sim.sh`, `scripts/sdf_prep.py`
 - `scripts/figs/make_*.py`, `scripts/figs/vcd_plot.py`
 - `scripts/metrics_to_tex.py`, `scripts/pnr5_text.py`, `report/build_docx.mjs`, `slides/build_slides.mjs`

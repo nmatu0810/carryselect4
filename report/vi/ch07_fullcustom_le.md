@@ -12,7 +12,7 @@ Nhóm vẽ schematic mức transistor của Full Adder trên Xschem, dùng symbo
 
 ![Hình: Schematic Full Adder 28T trên Xschem (sky130)](../../docs/figures/fa_schematic.png)
 
-Lệnh `make fa-sch` dựng lại schematic từ netlist đã chọn rồi kiểm tra ba điều. Thứ nhất, netlist do Xschem xuất ra có {{fa.sch_devices}} transistor, trùng từng thiết bị, chân và W/L với `fa_cell.spice` ({{fa.sch_netlist_match}}). Thứ hai, mô phỏng chức năng trên netlist này đúng {{fa.sch_func_pass}}/8 tổ hợp. Thứ ba, Netgen LVS giữa layout và schematic cho kết quả khớp ({{fa.sch_lvs_match}}), không có lỗi thuộc tính. Nhóm kiểm tra phản chứng: đổi chân cổng của một transistor trong netlist schematic thì LVS báo "Netlists do not match", còn đổi W của một transistor thì LVS báo lỗi thuộc tính và `make fa-sch` cũng FAIL.
+Lệnh `make fa-sch` dựng lại schematic từ netlist đã chọn rồi kiểm tra ba điều. Thứ nhất, netlist do Xschem xuất ra có {{fa.sch_devices}} transistor, trùng từng thiết bị, chân và W/L với `fa_cell.spice`. Thứ hai, mô phỏng chức năng trên netlist này đúng {{fa.sch_func_pass}}/8 tổ hợp. Thứ ba, Netgen LVS giữa layout và schematic cho kết quả "Circuits match uniquely", không có lỗi thuộc tính. Nhóm kiểm tra phản chứng: đổi chân cổng của một transistor trong netlist schematic thì LVS báo "Netlists do not match", còn đổi W của một transistor thì LVS báo lỗi thuộc tính và `make fa-sch` cũng FAIL.
 
 ## Đặc trưng hóa τ
 
@@ -89,7 +89,7 @@ Bảng: Độ trễ đường D-9 theo ba phương pháp
 
 Trước layout, LE cho số chậm hơn SPICE. Mô hình LE dùng một giá trị *g* và *p* cố định cho mỗi loại cổng và giả định sườn vào "chuẩn", còn đường đo chỉ có 4 tầng nên sai số của *p_carry* chiếm tỷ trọng lớn. Nhóm cho rằng pMOS của sky130 khá mạnh ở độ rộng nhỏ (Wp/Wn = 2 đã cân bằng) cũng góp phần, nhưng chưa tách riêng ảnh hưởng này.
 
-Sau layout, SPICE chậm hơn LE nhiều. Netlist schematic không có diện tích và chu vi source/drain (`ad`, `as`, `pd`, `ps`), nên mô phỏng trước layout bỏ qua toàn bộ điện dung tiếp giáp. Netlist PEX có các tham số này cho cả 28 transistor, cộng thêm điện dung dây: mỗi chân A, B, CI cỡ 4 fF do 9 track met1 chạy dọc cell, và nút `COb` cỡ 3.9 fF. Hai phần này làm trễ tăng từ {{spice.D_pre_ps}} lên {{spice.D_post_ps}} ps. Vì mô phỏng trước layout thiếu hẳn điện dung khuếch tán, khoảng cách giữa hai kết quả SPICE có phần phóng đại so với phần mà riêng layout gây ra. Nhóm chưa chạy lại bản trước layout với `ad/as/pd/ps` ước lượng để tách hai phần.
+Sau layout, SPICE chậm hơn LE nhiều. Netlist trước layout (`fa_cell.spice`) không có diện tích và chu vi source/drain (`ad`, `as`, `pd`, `ps`), nên mô phỏng trước layout bỏ qua toàn bộ điện dung tiếp giáp. Netlist PEX có các tham số này cho cả 28 transistor, cộng thêm điện dung dây: mỗi chân A, B, CI cỡ 4 fF do 9 track met1 chạy dọc cell, và nút `COb` cỡ 3.9 fF. Hai phần này làm trễ tăng từ {{spice.D_pre_ps}} lên {{spice.D_post_ps}} ps. Vì mô phỏng trước layout thiếu hẳn điện dung khuếch tán, khoảng cách giữa hai kết quả SPICE có phần phóng đại so với phần mà riêng layout gây ra. Nhóm chưa chạy lại bản trước layout với `ad/as/pd/ps` ước lượng để tách hai phần.
 
 Để cải thiện, có thể đưa điện dung tiếp giáp và điện dung dây vào *p* của từng tầng (layout-aware parasitic), hoặc thu gọn layout (bớt track, dùng diffusion chung nhiều hơn) để giảm điện dung dây.
 

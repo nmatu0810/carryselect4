@@ -17,12 +17,12 @@ Bộ cộng carry-select tránh việc chờ này bằng cách tính trước ph
 Đề cương đặt ra các mục tiêu sau:
 
 - Thiết kế lõi `carryselect4_top`: CSLA 4 bit chia 2+2, thanh ghi vào 9 bit, thanh ghi ra 5 bit và FSM Moore 3 trạng thái điều khiển giao tiếp valid/ready.
-- Kiểm chứng tự động, đạt 512/512 tổ hợp vào khớp mô hình tham chiếu, cùng các kịch bản giao thức (bong bóng `valid_in`, reset bất đồng bộ, trạng thái không hợp lệ).
+- Kiểm chứng tự động, đạt 512/512 tổ hợp vào khớp mô hình tham chiếu, cùng các kịch bản giao thức (bong bóng `valid_in`, reset bất đồng bộ, trạng thái không hợp lệ). Chạy lại cùng testbench trên netlist sau tổng hợp và netlist sau PnR có SDF.
 - Tổng hợp bằng thư viện `sky130_fd_sc_hd` với diện tích không quá 500 cổng NAND2 tương đương.
 - Đóng timing ở chu kỳ 10 ns (100 MHz) sau đi dây, ở mọi corner. Mục tiêu mở rộng là 5 ns.
 - Sign-off sạch: DRC (Magic và KLayout) bằng 0, LVS khớp, có file GDSII.
 - So sánh diện tích–độ trễ giữa CSLA-4 và RCA-4.
-- Vẽ layout full-custom cho Full Adder 28T theo luật DRC sky130, có tap chống latch-up, DRC = 0, LVS khớp; trích ký sinh, mô phỏng và đối chiếu với Logical Effort.
+- Vẽ schematic và symbol (Xschem), layout full-custom cho Full Adder 28T theo luật DRC sky130, có tap chống latch-up, DRC = 0, LVS khớp; trích ký sinh, mô phỏng và đối chiếu với Logical Effort.
 
 ## Phạm vi và giả định
 

@@ -39,7 +39,7 @@ Utilization cuối cao hơn mục tiêu 55%. Lý do là sau floorplan, các bư�
 
 ## Sai khác so với đề cương
 
-Mọi sai khác đều nằm trong `docs/DEVIATIONS.md`. Với phần vật lý và tổng hợp có năm mục.
+Mọi sai khác đều nằm trong `docs/DEVIATIONS.md`. Với phần vật lý, tổng hợp và mô phỏng sau PnR có sáu mục.
 
 D1: các key `*.wns_*` lưu worst slack (dương khi đạt) thay cho WNS của OpenSTA, để biết còn dư bao nhiêu. D2: thêm `read_liberty -lib` và `rename -wire` để report STA đọc được tên thanh ghi; logic và diện tích không đổi. D3: loại cell `lpflow_*`, tránh dùng cell cách ly làm logic thường, giống cách LibreLane làm; số cell và diện tích không đổi.
 
