@@ -19,7 +19,7 @@ const METRICS = JSON.parse(fs.readFileSync(path.join(ROOT, "results", "metrics.j
 // wording that depends on the 5 ns result comes from scripts/pnr5_text.py (PASS/FAIL aware)
 Object.assign(METRICS, JSON.parse(execFileSync("python3", [path.join(ROOT, "scripts", "pnr5_text.py")], { encoding: "utf8" })));
 function fmt(v) {
-  if (typeof v === "boolean") return v ? "true" : "false";
+  if (typeof v === "boolean") return v ? "có" : "không";
   if (typeof v !== "number") return String(v);
   if (Number.isInteger(v)) return String(v);
   if (v === 0 || !Number.isFinite(v)) return String(v);
@@ -188,21 +188,24 @@ bullets(s, [
 
 // 6. verification matrix
 s = slideIn("Kiểm chứng");
-s.addText("Kiểm chứng: ma trận kịch bản", { placeholder: "title" });
+s.addText("Kiểm chứng: ba mức, một testbench", { placeholder: "title" });
+const lv = (c) => [m(`sim.${c}.status`), m(`glsim.${c}.status`), m(`postpnr.${c}.status`)];
 table(s, [
-  ["Case", "Kịch bản", "Kết quả"],
-  ["1", "Vector có hướng sau reset", m("sim.case1.status")],
-  ["2", "Giao dịch liên tiếp: độ trễ, thông lượng", m("sim.case2.status")],
-  ["3", "Bong bóng ngẫu nhiên 30% trên valid_in", m("sim.case3.status")],
-  ["4", "Reset bất đồng bộ ở COMPUTE và DONE", m("sim.case4.status")],
-  ["5", `Vét cạn ${m("sim.exhaustive.checked")} tổ hợp, ${m("sim.exhaustive.errors")} lỗi`, m("sim.case5.status")],
-  ["illegal", "Trạng thái 2'b11 → IDLE", m("sim.case_illegal.status")],
-], 0.5, 1.15, 5.9, [0.9, 3.9, 1.1], 13);
+  ["Case", "Kịch bản", "RTL", "Gate", "Sau PnR"],
+  ["1", "Vector biên sau reset", ...lv("case1")],
+  ["2", "Liên tiếp: độ trễ, thông lượng", ...lv("case2")],
+  ["3", "Bong bóng 30% trên valid_in", ...lv("case3")],
+  ["4", "Reset bất đồng bộ COMPUTE/DONE", ...lv("case4")],
+  ["5", `Vét cạn ${m("sim.exhaustive.checked")} tổ hợp`, ...lv("case5")],
+  ["illegal", "Trạng thái 2'b11 → IDLE", ...lv("case_illegal")],
+], 0.4, 1.1, 6.3, [0.75, 2.75, 0.9, 0.9, 1.0], 12);
 bullets(s, [
-  "Verilator, testbench tự kiểm tra, scoreboard",
-  "Vector từ mô hình Python độc lập",
-  "Mutation test: 6 đột biến đều bị bắt; 1 đột biến tương đương không quan sát được",
-], 6.7, 1.2, 2.8, 3.6, 14);
+  "RTL: Verilator; gate và sau PnR: Icarus",
+  "Gate: netlist Yosys + model cell sky130",
+  `Sau PnR: netlist LibreLane + SDF nom_tt; case 1 ở max_ss: ${m("postpnr.max_ss.case1.status")}`,
+  "Mutation trên RTL và netlist đều bị bắt; delay SDF × 30 → FAIL",
+  "Setup/hold vẫn do OpenSTA (Icarus bỏ qua timing check)",
+], 6.95, 1.1, 2.65, 4.0, 12);
 
 // 7. waveforms
 s = slideIn("Kiểm chứng");
@@ -284,23 +287,21 @@ table(s, [
 
 // 12. FA 28T & Euler
 s = slideIn("Full-custom");
-s.addText("Full Adder 28T và Euler path", { placeholder: "title" });
+s.addText("Schematic FA 28T (Xschem) và Euler path", { placeholder: "title" });
+image(s, "fa_schematic.png", 0.4, 0.95, 9.2, 2.6, "Schematic Full Adder 28T trên Xschem");
 bullets(s, [
   "Mirror adder: carry gate 10T → COb, sum gate 14T → Sb, 2 inverter",
-  "PDN là ảnh gương của PUN: một thứ tự cổng cho cả hàng p và n",
-  "Carry gate: Euler path (2 nút bậc lẻ); sum gate: Euler circuit",
-  "Chỉ 1 chỗ ngắt diffusion mỗi hàng",
-  `Sizing chọn ${m("fa.sizing_chosen")}: inverter CO theo optimal_sizes`,
-], 0.5, 1.15, 4.7, 3.8, 14);
-const orders = [["Dải 1 (inverter)", "S | Sb | VPWR | COb | CO"],
-  ["Sum gate", "A · COb · CI · B · A · B · CI"], ["Carry gate", "B · A · A · B · CI"]];
+  `Netlist Xschem = fa_cell.spice; LVS schematic–layout khớp: ${m("fa.sch_lvs_match")}; mô phỏng ${m("fa.sch_func_pass")}/8`,
+  `Sizing ${m("fa.sizing_chosen")}; PDN là ảnh gương PUN, 1 chỗ ngắt diffusion mỗi hàng`,
+], 0.5, 3.7, 5.2, 1.7, 12);
+const orders = [["Sum gate", "A·COb·CI·B·A·B·CI"], ["Carry gate", "B·A·A·B·CI"]];
 orders.forEach(([h, d], i) => {
-  const y = 1.15 + i * 1.25;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.5, y, w: 4.0, h: 1.05, rectRadius: 0.08,
+  const y = 3.7 + i * 0.85;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 5.9, y, w: 3.7, h: 0.75, rectRadius: 0.08,
     fill: { color: C.background2 }, line: { type: "none" }, objectName: `euler-${i}` });
-  s.addText([{ text: h, options: { bold: true, fontSize: 13, color: C.accent1, breakLine: true } },
-    { text: d, options: { fontSize: 14, fontFace: "Courier New", color: C.text1 } }],
-  { x: 5.65, y: y + 0.08, w: 3.7, h: 0.9, valign: "middle", isTextBox: true, margin: 0 });
+  s.addText([{ text: h, options: { bold: true, fontSize: 12, color: C.accent1, breakLine: true } },
+    { text: d, options: { fontSize: 13, fontFace: "Courier New", color: C.text1 } }],
+  { x: 6.05, y: y + 0.04, w: 3.4, h: 0.67, valign: "middle", isTextBox: true, margin: 0 });
 });
 
 // 13. FA layout
@@ -311,7 +312,7 @@ stat(s, 6.0, 1.05, 1.65, 1.2, m("fa.ntrans"), "", "transistor sau trích");
 stat(s, 7.85, 1.05, 1.65, 1.2, m("fa.area_um2"), "µm²", `${m("fa.width_um")} × ${m("fa.height_um")} µm`);
 stat(s, 6.0, 2.45, 1.65, 1.2, m("fa.drc_errors"), "", "lỗi DRC (drc full)", C.accent2);
 stat(s, 7.85, 2.45, 1.65, 1.2, m("fa.taps"), "", "dải tap (LU < 15 µm)", C.accent2);
-s.addText(`LVS Netgen: match uniquely (${m("fa.lvs_match")}). PEX: ${m("fa.pex_cap_count")} tụ ký sinh khác 0.`,
+s.addText(`LVS Netgen (layout–schematic): khớp, không lỗi thuộc tính. PEX: ${m("fa.pex_cap_count")} tụ ký sinh khác 0.`,
   { x: 6.0, y: 3.85, w: 3.5, h: 1.0, fontSize: 13, color: C.text1, isTextBox: true, margin: 0, valign: "top" });
 
 // 14. LE vs SPICE
@@ -344,9 +345,10 @@ table(s, [
   ["10 ns, mọi corner", `setup ${m("pnr.wns_setup_worst_corner_ns")} ns, hold ${m("pnr.wns_hold_worst_corner_ns")} ns`, "Đạt"],
   ["5 ns (mở rộng)", m("pnr5.slide_value"), m("pnr5.grade_vi")],
   ["DRC = 0, LVS khớp", `${m("pnr.drc_magic")} / ${m("pnr.drc_klayout")} / ${m("pnr.lvs_errors")}`, "Đạt"],
-  ["FA 28T DRC/LVS", `DRC ${m("fa.drc_errors")}, LVS ${m("fa.lvs_match")}`, "Đạt"],
+  ["Mô phỏng gate / sau PnR", `${m("glsim.case5.status")} / ${m("postpnr.case5.status")}, 6 case`, "Đạt"],
+  ["FA: schematic, DRC, LVS", `Xschem + symbol, DRC ${m("fa.drc_errors")}, LVS khớp: ${m("fa.lvs_match")}`, "Đạt"],
   ["LE so với SPICE", `${m("le.D_est_ps")} ps nằm giữa ${m("spice.D_pre_ps")} và ${m("spice.D_post_ps")} ps`, "Đạt"],
-], 0.5, 1.1, 9.0, [3.0, 4.6, 1.4], 13);
+], 0.5, 1.05, 9.0, [3.0, 4.6, 1.4], 12);
 
 // 16. conclusion & future work
 s = slideIn("Kết luận");
@@ -376,14 +378,15 @@ s.addText(`Nhóm 7 · ${m("sim.exhaustive.checked")}/${m("sim.exhaustive.checked
 s = slideIn("Kết luận");
 s.addText("Demo", { placeholder: "title" });
 const cmds = [["Mô phỏng case 2", "make sim TEST=case2"], ["Xem sóng", "make wave TEST=case2"],
-  ["Sinh lại số liệu FA", "make fa-layout fa-lvs fa-pex"], ["Mở GDS", "klayout pnr/final/carryselect4_top.gds"]];
+  ["Sau PnR + SDF", "make postpnr-sim TEST=case1"], ["Schematic FA + LVS", "make fa-sch"],
+  ["Mở GDS", "klayout pnr/final/carryselect4_top.gds"]];
 cmds.forEach(([h, c], i) => {
-  const y = 1.15 + i * 0.95;
-  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 9.0, h: 0.8, rectRadius: 0.08,
+  const y = 1.05 + i * 0.8;
+  s.addShape(pres.shapes.ROUNDED_RECTANGLE, { x: 0.5, y, w: 9.0, h: 0.68, rectRadius: 0.08,
     fill: { color: C.background2 }, line: { type: "none" }, objectName: `demo-${i}` });
-  s.addText(h, { x: 0.7, y, w: 2.6, h: 0.8, fontSize: 15, bold: true, color: C.accent1, valign: "middle",
+  s.addText(h, { x: 0.7, y, w: 2.6, h: 0.68, fontSize: 15, bold: true, color: C.accent1, valign: "middle",
     isTextBox: true, margin: 0 });
-  s.addText(c, { x: 3.4, y, w: 5.9, h: 0.8, fontSize: 15, fontFace: "Courier New", color: C.text1,
+  s.addText(c, { x: 3.4, y, w: 5.9, h: 0.68, fontSize: 15, fontFace: "Courier New", color: C.text1,
     valign: "middle", isTextBox: true, margin: 0 });
 });
 
